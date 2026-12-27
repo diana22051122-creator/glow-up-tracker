@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Glow Up Rituals — Трекер</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: linear-gradient(135deg, #fdf6f0 0%, #f7e8e4 50%, #f2ddd7 100%);
+    font-family: 'Montserrat', sans-serif;
+    color: #5e4b47;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 4px;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 390px;
+    height: 98vh;
+    max-height: 844px;
+    background: rgba(255, 250, 247, 0.82);
+    backdrop-filter: blur(12px);
+    border-radius: 26px;
+    padding: 10px 8px;
+    box-shadow: 0 12px 35px rgba(180, 140, 130, 0.25), inset 0 0 0 1px rgba(255,255,255,0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #7a5c58;
+    letter-spacing: 0.5px;
+  }
+
+  header h1 span {
+    font-style: italic;
+    font-weight: 400;
+    color: #c48b86;
+  }
+
+  header p {
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: #b59b98;
+    margin-top: 1px;
+  }
+
+  /* Маленькие декоративные рисунки в шапке */
+  .header-deco {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 2px;
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  .days-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #e6c8c2 transparent;
+  }
+
+  .days-list::-webkit-scrollbar {
+    width: 3px;
+  }
+  .days-list::-webkit-scrollbar-thumb {
+    background: #e6c8c2;
+    border-radius: 10px;
+  }
+
+  .day-row {
+    background: #ffffffd9;
+    border-radius: 12px;
+    padding: 5px 7px;
+    border: 1px solid #f7e4df;
+    box-shadow: 0 1px 4px rgba(210,170,160,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .day-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 28px;
+  }
+
+  .day-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8c6d68;
+    width: 18px;
+    text-align: center;
+  }
+
+  .day-tasks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    flex-grow: 1;
+  }
+
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 7.5px;
+    background: #fcece8;
+    padding: 2px 5px 2px 3px;
+    border-radius: 20px;
+    color: #6b524e;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+  }
+
+  .task:active {
+    transform: scale(0.95);
+  }
+
+  .task.done {
+    background: #e8d5d0;
+    color: #9c7f7a;
+    text-decoration: line-through;
+    border-color: #d9bbb4;
+  }
+
+  .task svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Вода: 5 стаканов с иконкой капли */
+  .water-track {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: #eef6fa;
+    padding: 2px 5px;
+    border-radius: 20px;
+    border: 1px solid #d8e8f0;
+  }
+
+  .water-label {
+    display: flex;
+    align-items: center;
+  }
+
+  .water-label svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .glass {
+    width: 7px;
+    height: 9px;
+    border-radius: 2px 2px 3px 3px;
+    border: 1px solid #a8c9d9;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .glass.filled {
+    background: #a8d5e8;
+    border-color: #8bbcd4;
+    box-shadow: 0 0 2px #a8d5e8;
+  }
+
+  .glass:active {
+    transform: scale(0.9);
+  }
+
+  /* Легенда с иконками */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 9px;
+    font-size: 6.5px;
+    color: #8f7470;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid #f2ded9;
+    flex-shrink: 0;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .legend-item svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 7px;
+    color: #b99f9b;
+    margin-top: 3px;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+
+  /* Декоративные цветочки/звёздочки на фоне */
+  .deco-bg {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.18;
+    font-size: 40px;
+    z-index: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <header>
+    <h1>Glow Up <span>Rituals</span></h1>
+    <p>Интерактивный трекер • месяц</p>
+    <div class="header-deco">🌷 ✨ 🤍 ✨ 🌷</div>
+  </header>
+
+  <div class="days-list" id="daysList"></div>
+
+  <div class="legend" id="legend"></div>
+
+  <footer>✨ Нажимай на кружочки и стаканы ✨</footer>
+</div>
+
+<script>
+  const daysList = document.getElementById('daysList');
+  const legendEl = document.getElementById('legend');
+  const totalDays = 31;
+
+  // SVG-иконки в пастельном стиле
+  const icons = {
+    gua: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 14c2-3 5-5 8-5s6 2 8 5" stroke="#d98c99" stroke-width="1.8" stroke-linecap="round"/><path d="M6 17c1.5-1.5 3.5-2.5 6-2.5s4.5 1 6 2.5" stroke="#e8b4bc" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="9" r="1.5" fill="#f2b6c1"/><circle cx="16" cy="9" r="1.5" fill="#f2b6c1"/></svg>`,
+    shower: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3" stroke="#7fb8c4" stroke-width="1.8" stroke-linecap="round"/><path d="M7 8c0-1.5 2-3 5-3s5 1.5 5 3" stroke="#7fb8c4" stroke-width="1.8"/><path d="M8 11v6M12 11v7M16 11v6" stroke="#a8d5d8" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="19" r="1" fill="#a8d5d8"/><circle cx="12" cy="20" r="1" fill="#a8d5d8"/><circle cx="17" cy="19" r="1" fill="#a8d5d8"/></svg>`,
+    posture: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5" r="2.2" stroke="#c9a97a" stroke-width="1.6"/><path d="M12 8v6" stroke="#c9a97a" stroke-width="1.6" stroke-linecap="round"/><path d="M8 11l4-2 4 2" stroke="#c9a97a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 19l3-5 3 5" stroke="#c9a97a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    brows: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 12c2-3 5-3 7 0" stroke="#b07d76" stroke-width="2" stroke-linecap="round"/><path d="M12 12c2-3 5-3 7 0" stroke="#b07d76" stroke-width="2" stroke-linecap="round"/><path d="M9 16h6" stroke="#e8b4bc" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    shave: `<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="4" width="8" height="12" rx="2" stroke="#8fa8c4" stroke-width="1.6"/><path d="M10 16v4M8 20h4" stroke="#8fa8c4" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    manicure: `<svg viewBox="0 0 24 24" fill="none"><rect x="8" y="6" width="8" height="13" rx="3" stroke="#d98c99" stroke-width="1.6"/><path d="M8 11h8" stroke="#e8b4bc" stroke-width="1.4"/><path d="M12 3v3" stroke="#d98c99" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    handmask: `<svg viewBox="0 0 24 24" fill="none"><path d="M8 14c0-3 1-6 4-6s4 3 4 6c0 2-1.5 4-4 4s-4-2-4-4z" stroke="#d9a86c" stroke-width="1.6"/><path d="M10 8V5M14 8V5" stroke="#d9a86c" stroke-width="1.5" stroke-linecap="round"/><path d="M12 14v2" stroke="#f9d7a8" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    pedicure: `<svg viewBox="0 0 24 24" fill="none"><path d="M6 16c0-4 3-7 6-7s6 3 6 7" stroke="#b28cc4" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="15" r="1.2" fill="#e3c3f0"/><circle cx="12" cy="14" r="1.2" fill="#e3c3f0"/><circle cx="15" cy="15" r="1.2" fill="#e3c3f0"/></svg>`,
+    water: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3C9 7 7 10 7 13a5 5 0 0010 0c0-3-2-6-5-10z" stroke="#7fb8d4" stroke-width="1.6" fill="#d8eef8"/></svg>`
+  };
+
+  function createTask(label, iconKey) {
+    const task = document.createElement('div');
+    task.className = 'task';
+    task.innerHTML = `${icons[iconKey] || ''}<span>${label}</span>`;
+    task.addEventListener('click', () => {
+      task.classList.toggle('done');
+    });
+    return task;
+  }
+
+  function createWaterTracker() {
+    const waterTrack = document.createElement('div');
+    waterTrack.className = 'water-track';
+
+    const label = document.createElement('span');
+    label.className = 'water-label';
+    label.innerHTML = icons.water;
+    waterTrack.appendChild(label);
+
+    for (let i = 0; i < 5; i++) {
+      const glass = document.createElement('div');
+      glass.className = 'glass';
+      glass.addEventListener('click', () => {
+        glass.classList.toggle('filled');
+      });
+      waterTrack.appendChild(glass);
+    }
+
+    return waterTrack;
+  }
+
+  // Легенда с иконками
+  const legendItems = [
+    ['Брови', 'brows'],
+    ['Бритьё', 'shave'],
+    ['Гуаша', 'gua'],
+    ['Душ', 'shower'],
+    ['Осанка', 'posture'],
+    ['Вода', 'water'],
+    ['Маникюр', 'manicure'],
+    ['Педикюр', 'pedicure'],
+    ['Маска рук', 'handmask']
+  ];
+
+  legendItems.forEach(([label, key]) => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `${icons[key]}<span>${label}</span>`;
+    legendEl.appendChild(item);
+  });
+
+  // Генерация дней
+  for (let day = 1; day <= totalDays; day++) {
+    const row = document.createElement('div');
+    row.className = 'day-row';
+
+    const left = document.createElement('div');
+    left.className = 'day-left';
+    const num = document.createElement('div');
+    num.className = 'day-number';
+    num.textContent = day;
+    left.appendChild(num);
+
+    const tasks = document.createElement('div');
+    tasks.className = 'day-tasks';
+
+    // Вода — каждый день
+    tasks.appendChild(createWaterTracker());
+
+    // Гуаша — каждые 3 дня (3, 6, 9...)
+    if (day % 3 === 0) {
+      tasks.appendChild(createTask('Гуаша', 'gua'));
+    }
+
+    // Душ — дни 1, 4, 7...
+    if (day % 3 === 1) {
+      tasks.appendChild(createTask('Душ', 'shower'));
+    }
+
+    // Осанка — дни 2, 5, 8...
+    if (day % 3 === 2) {
+      tasks.appendChild(createTask('Осанка', 'posture'));
+    }
+
+    // Раз в неделю — распределено по разным дням
+    if (day % 7 === 0) {
+      tasks.appendChild(createTask('Брови', 'brows'));
+    }
+    if (day % 7 === 6) {
+      tasks.appendChild(createTask('Бритьё', 'shave'));
+    }
+    if (day % 7 === 5) {
+      tasks.appendChild(createTask('Маникюр', 'manicure'));
+    }
+    if (day % 7 === 4) {
+      tasks.appendChild(createTask('Маска рук', 'handmask'));
+    }
+
+    // Педикюр — 14 и 28
+    if (day === 14 || day === 28) {
+      tasks.appendChild(createTask('Педикюр', 'pedicure'));
+    }
+
+    row.appendChild(left);
+    row.appendChild(tasks);
+    daysList.appendChild(row);
+  }
+</script>
+
+</body>
+</html>
